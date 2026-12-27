@@ -304,10 +304,10 @@
 
 % ----- Clauses and Lists
 \NewDocumentCommand{\stdclause}{m}{%
-    \par\vspace{.5\baselineskip}
+    \par\addvspace{.5\baselineskip}
     \refstepcounter{section}
     \noindent{\zihao{5}\heiti\thesection\quad}{\zihao{5}\songti#1}\par
-    \vspace{.5\baselineskip}
+    \addvspace{.5\baselineskip}
 }
 
 % 7.5、10.2.2：两种列项共用同一个 enumitem 层级。第 5/7 字位
@@ -345,43 +345,63 @@
 }
 
 % ----- Terms and Provision Presentation
+
+% 10.3.5：仅把编号、术语和定义的第一行连在一起，长定义仍然可以分页。
 \newenvironment{term}[3][section]{%
     \par\refstepcounter{#1}%
-    \noindent{\zihao{5}\heiti\csname the#1\endcsname}\par
-    \noindent\hspace*{2\ccwd}{\zihao{5}\heiti#2\quad#3}\par
-}{}
+    \noindent{\zihao{5}\heiti\csname the#1\endcsname}\par\nobreak
+    \noindent\hspace*{2\ccwd}{\zihao{5}\heiti#2%
+        \ifblank{#3}{}{\hspace{1\ccwd}\textbf{#3}}}\par\nobreak
+    \parindent=2\ccwd\ignorespaces
+}{\par}
 \NewDocumentCommand{\termsource}{m}{%
-    \par\noindent\hspace*{2\ccwd}[来源：#1]\par
+    \par\nobreak\noindent\hspace*{2\ccwd}[来源：#1]\par
 }
-\NewDocumentCommand{\stdnote}{o m}{%
-    \par\noindent\hspace*{2\ccwd}%
-    \parbox[t]{\linewidth - 2\ccwd}{%
-        \zihao{-5}\songti
-        \@hangfrom{{\heiti 注\IfNoValueTF{#1}{：}{#1：}}}#2%
+
+% 图内可能继承 \centering，表内可能继承列格式。在小五号下量取字宽。
+\newcommand*{\GB@smalltext}{%
+    \zihao{-5}\songti
+    \leftskip=2\ccwd \rightskip=0pt \parfillskip=0pt plus 1fil
+    \parindent=0pt
+}
+\NewDocumentCommand{\stdnote}{o +m}{%
+    \par\nobreak\begingroup
+    \GB@smalltext
+    \@hangfrom{{\heiti 注\IfNoValueTF{#1}{：}{#1：}}}#2\par
+    \endgroup
+}
+\newcommand*{\GB@examplelabel}[1]{%
+    \par\noindent\hspace*{2\ccwd}{\heiti 示例\IfNoValueTF{#1}{：}{#1：}}\par\nobreak
+}
+\NewDocumentCommand{\stdexample}{o +m}{%
+    \par\begingroup
+    \GB@smalltext\leftskip=0pt
+    \GB@examplelabel{#1}%
+    \parindent=2\ccwd\indent#2\par
+    \endgroup
+}
+
+\NewDocumentCommand{\stdexampleframe}{o +m}{%
+    \par\begingroup
+    \GB@smalltext\leftskip=0pt
+    \GB@examplelabel{#1}%
+    \noindent\framebox{%
+        \parbox{\linewidth - 2\fboxsep - 2\fboxrule}{\zihao{-5}\songti#2}%
     }\par
-}
-\NewDocumentCommand{\stdexample}{o m}{%
-    \par\noindent\hspace*{2\ccwd}{\zihao{-5}\heiti 示例\IfNoValueTF{#1}{：}{#1：}}\par
-    \noindent\hspace*{2\ccwd}%
-    \parbox[t]{\linewidth - 2\ccwd}{\zihao{-5}\songti#2}\par
-}
-\NewDocumentCommand{\stdexampleframe}{o m}{%
-    \par\noindent\hspace*{2\ccwd}{\zihao{-5}\heiti 示例\IfNoValueTF{#1}{：}{#1：}}\par
-    \noindent\hspace*{2\ccwd}%
-    \framebox{%
-        \parbox{\linewidth - 2\ccwd - 2\fboxsep - 2\fboxrule}{\zihao{-5}\songti#2}%
-    }\par
+    \endgroup
 }
 \NewDocumentCommand{\stdunits}{m}{%
-    \par\noindent{\zihao{-5}\songti\hfill#1\par}
+    \par\begingroup
+    \zihao{-5}\songti\raggedleft#1\par\nobreak
+    \endgroup
 }
-\NewDocumentCommand{\stdfootnotetext}{m m}{%
-    \par\noindent\hspace*{2\ccwd}%
-    \parbox[t]{\linewidth - 2\ccwd}{%
-        \zihao{-5}\songti
-        \@hangfrom{\textsuperscript{#1}}#2%
-    }\par
+\NewDocumentCommand{\stdfootnotetext}{m +m}{%
+    \par\begingroup
+    \GB@smalltext
+    \@hangfrom{\makebox[1\ccwd][l]{\textsuperscript{#1}}}#2\par
+    \endgroup
 }
+
 \NewDocumentCommand{\importantnotice}{m m}{%
     \par\noindent\hspace*{2\ccwd}{\zihao{5}\heiti#1：#2}\par
 }
@@ -389,9 +409,10 @@
 % ----- Footnote Style
 \renewcommand{\thefootnote}{\arabic{footnote})}
 \renewcommand\@makefntext[1]{%
-    \hspace*{2\ccwd}\zihao{-5}\songti%
-        \makebox[3\ccwd][l]{\@thefnmark}\parbox[t]{\linewidth - 5\ccwd}{#1}%
+    \GB@smalltext
+    \@hangfrom{\makebox[2\ccwd][l]{\@thefnmark}}#1\par
 }
+
 \renewcommand{\footnoterule}{%
     \par\noindent\rule{0.25\linewidth}{0.4pt}\par\vspace{2pt}%
 }
