@@ -3,11 +3,10 @@
 \ProvidesClass{Chinese-Standard-Template}[2026/11/03 v2.0.0 Chinese Standard Template document class]
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ctexbook}}
 \ProcessOptions
-\LoadClass[UTF8]{ctexbook}[2020/01/01]
+\LoadClass[UTF8,openany]{ctexbook}[2020/01/01]
 
 % ----- Loading packages
 \RequirePackage{geometry}
-\RequirePackage{pbox}
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \RequirePackage{lmodern}
@@ -17,6 +16,7 @@
 \RequirePackage{enumitem}
 \RequirePackage{longtable}
 \RequirePackage{placeins}
+\RequirePackage{needspace}
 \RequirePackage{array}
 \RequirePackage{amsmath}
 \RequirePackage{titlesec}
@@ -27,7 +27,14 @@
 \RequirePackage{fancyhdr}
 \RequirePackage{hyperref}
 \addbibresource{bibfile.bib}
-\indexsetup{firstpagestyle = fancy}
+\newcommand*{\GB@indexheading}[1]{%
+    \chapter*{#1}\addcontentsline{toc}{chapter}{索引}}
+\indexsetup{firstpagestyle = fancy, level = \GB@indexheading}
+\defbibheading{GBbib}{%
+    \chapter*{\bibname}\addcontentsline{toc}{chapter}{参考文献}}
+\newif\ifGB@hasbib
+\newif\ifGB@hasindex
+\AtDataInput{\global\GB@hasbibtrue}
 
 \renewbibmacro*{title+issuetitle}{%
     \usebibmacro{periodical}%
@@ -90,13 +97,18 @@
 \patchcmd{\listoffigures}{\chapter *{\listfigurename }\@mkboth {\MakeUppercase \listfigurename }{\MakeUppercase \listfigurename }}{\vskip 1.2ex}{}{}
 \patchcmd{\listoftables}{\chapter *{\listtablename }\@mkboth {\MakeUppercase \listtablename }{\MakeUppercase \listtablename }}{\vskip 1.2ex}{}{}
 \newcommand*{\autoclearpage}{\if@openright\cleardoublepage\else\clearpage\fi}
-\newcommand*{\clearevenpage}{\clearpage \if@twoside \ifodd\c@page \hbox{}\newpage \if@twocolumn \hbox{}\newpage \fi \fi \fi}
+\newcommand*{\clearevenpage}{%
+    \clearpage\pagestyle{empty}%
+    \if@twoside\ifodd\c@page \hbox{}\newpage \fi\fi}
 \let\LiamOldMainmatter\mainmatter
-\renewcommand{\mainmatter}{\LiamOldMainmatter%
+% 10.1.4 只有正文首页需要从奇数页开始。补白页不印书眉、页码。
+\renewcommand{\mainmatter}{%
+    \clearpage
+    \pagestyle{empty}\LiamOldMainmatter\pagestyle{fancy}%
     \chapter*{\usename}%
     \ctexset{
         chapter = {
-            break = {\par},
+            break = {\par\Needspace{4\baselineskip}},
             name = {,},
             number = {\thechapter},
             format = {\zihao{5}\heiti},
@@ -215,7 +227,8 @@
     \node at (85mm, 0mm) {\makebox[0pt][c]{\parbox[b][0pt]{170mm}{\centerline{\zihao{4}{\CJKfontspec[AutoFakeBold]{SimSun}\bfseries\usedepartment}\hskip 5mm\heiti 发\hskip 3mm布}}}};
     \end{tikzpicture}
     \endgroup
-    \autoclearpage
+    \cleardoublepage
+    \hypersetup{pageanchor=true}%
     \setcounter{page}{1}
     \newgeometry{left = {25mm}, top = {30mm}, bottom = {24mm}, right = {20mm}, headsep = {5mm}, headheight = {13pt}, footskip = {8mm}}
     \pagestyle{fancy}
@@ -390,6 +403,7 @@
     \ifnum\arabic{subsection}>0 90\arabic{subsection}\fi
 }
 \renewcommand{\imki@wrindexentrysplit}[3]{%
+\global\GB@hasindextrue
 \expandafter\protected@write\csname#1@idxfile\endcsname{}%
     {\string\indexentry{#2}{\GBindexlocation}}%
 }
@@ -397,6 +411,7 @@
 \AtBeginDocument{%
     \makeindex[options=-s gb-idxstyle.mst, columns = 1]%
     \frontmatter%
+    \hypersetup{pageanchor=false}%
     \renewcommand{\thepage}{\Roman{page}}%
     \maketitlepage%
     \tableofcontents\listoffigures\listoftables%
@@ -405,22 +420,26 @@
 
 % ----- Back Cover
 \newcommand{\makeendline}{%
-    \par\vspace{\baselineskip}
-    \noindent\centerline{\rule{0.25\linewidth}{1pt}}
+    \par\nobreak\vskip\baselineskip\nobreak
+    \hbox to \linewidth{\hfil\rule{0.25\linewidth}{1bp}\hfil}%
 }
+
 \newcommand{\makecoverpage}{%
     \clearevenpage
     \newgeometry{scale = 1}
     \begin{tikzpicture}[remember picture, overlay]
-        \node[rotate = 90, anchor = north, inner sep = 0] at ([xshift = -5mm, yshift = -25mm]current page.north east) {\pbox{.5\textwidth}{\linespread{1}\selectfont\bfseries\usebiaozhunhao\\\phantom{\bfseries\usebiaozhunhao}}};
+        \node[rotate = 90, anchor = north, inner sep = 0] at ([xshift = -5mm, yshift = -25mm]current page.north east) {\zihao{4}\heiti\usebiaozhunhao};
     \end{tikzpicture}
 }
 \AtEndDocument{%
-    \backmatter
-    \addcontentsline{toc}{chapter}{参考文献}
-    \printbibliography
-    \addcontentsline{toc}{chapter}{索引}
-    \printindex
+    % 目录记录在对应标题换页之后写入，避免索引指向参考文献末页。
+    \ctexset{chapter={break={\clearpage},format={\centering},
+        titleformat={\zihao{5}\heiti},beforeskip=8mm,afterskip=10mm}}%
+    \ifGB@hasbib
+        \backmatter
+        \printbibliography[heading=GBbib]%
+    \fi
+    \ifGB@hasindex\printindex\fi
     \makeendline
     \makecoverpage
 }
