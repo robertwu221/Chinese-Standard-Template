@@ -296,32 +296,28 @@
     \noindent{\zihao{5}\heiti\thesection\quad}{\zihao{5}\songti#1}\par
     \vspace{.5\baselineskip}
 }
-\newcommand*{\GBsecondbullet}{\raisebox{0.15em}{\textbullet}}
-\newlist{stdlist}{itemize}{2}
-\setlist[stdlist]{
-    align = left,
-    widest = {——},
-    labelwidth = 3\ccwd,
-    itemindent = 0pt,
-    listparindent = 0pt,
-    parsep = 0pt,
-    itemsep = 0pt,
-    topsep = 0pt
-}
-\setlist[stdlist,1]{label = {——}, left = 2\ccwd .. 5\ccwd}
-\setlist[stdlist,2]{label = {\GBsecondbullet}, left = -1\ccwd .. 2\ccwd}
+
+% 7.5、10.2.2：两种列项共用同一个 enumitem 层级。第 5/7 字位
+% 之前有 4/6 个字，内层的边距相对于外层正文计算。
+\newcommand*{\GBsecondbullet}{\textbullet}
+\newcommand*{\GB@listmark}{——}
 \newlist{stdenum}{enumerate}{2}
 \setlist[stdenum]{
-    align = left,
-    labelwidth = 3\ccwd,
-    itemindent = 0pt,
-    listparindent = 0pt,
-    parsep = 0pt,
-    itemsep = 0pt,
-    topsep = 0pt
+    align = left, labelwidth = 2\ccwd, labelsep = 0pt,
+    itemindent = 0pt, listparindent = 0pt,
+    nosep, beginpenalty = 10000
 }
-\setlist[stdenum,1]{label = {\alph*)}, left = 2\ccwd .. 5\ccwd}
-\setlist[stdenum,2]{label = {\arabic*)}, left = -1\ccwd .. 2\ccwd}
+\setlist[stdenum,1]{
+    label = {\alph*)}, labelindent = 2\ccwd, leftmargin = 4\ccwd
+}
+\setlist[stdenum,2]{
+    label = {\arabic*)}, labelindent = 0pt, leftmargin = 2\ccwd,
+    first = {\let\GB@listmark\GBsecondbullet}
+}
+\newenvironment{stdlist}[1][]
+    {\begin{stdenum}[label={\protect\GB@listmark},ref={},#1]}
+    {\end{stdenum}}
+
 \newlist{stdsymbols}{itemize}{1}
 \setlist[stdsymbols]{
     align = left,
