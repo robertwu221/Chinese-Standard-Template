@@ -192,45 +192,63 @@
 \newcommand{\zchapter}[1]{\chapter[（资料性）#1]{（资料性）\\#1}}
 
 % ----- Title Page
+\newcommand*{\GB@coverlogo}{%
+    \ifx\usestandardlogo\@empty
+        {\zihao{1}\sffamily\bfseries\usestandardcode}%
+    \else
+        \includegraphics[width=\GB@logowidth,height=20mm,keepaspectratio]{\usestandardlogo}%
+    \fi
+}
+% 优先拉开字距，避免把较短的地方名称横向压扁或拉宽。
+\newcommand*{\GB@coverbanner}{%
+    \titlefont\bfseries
+    \ifGB@stretchcover
+        \zihao{1}%
+        \xeCJKsetup{CJKglue={\hskip 0pt plus 1fill},CJKecglue={\hskip 0pt plus 1fill}}%
+        \resizebox*{170mm}{8mm}{%
+            \makebox[\maxof{\width}{170mm}][s]{\usestandardcovername}}%
+    \else
+        \zihao{2}\usestandardcovername
+    \fi
+}
+\newcommand*{\GB@covertitles}{%
+    \parbox{170mm}{\centering
+        {\zihao{1}\heiti\setlength{\baselineskip}{26bp+3mm}\usename\par}%
+        \ifdefempty{\useenname}{}{%
+            \vskip 10mm{\zihao{4}\heiti\useenname\par}}%
+        \ifdefempty{\useconformity}{}{%
+            \vskip 15mm{\zihao{4}\heiti\useconformity\par}}%
+    }%
+}
 \newcommand{\maketitlepage}{%
     \pagestyle{empty}
-    \begingroup
-    \setlength{\parindent}{0pt}
-    \begin{tikzpicture}
-    \node at (0, 0) {\setlength{\fboxsep}{0pt}\makebox[0pt][l]{\parbox[t][0pt]{170mm}{\zihao{5}\heiti ICS \useICS\\CCS \useCCS\ifdefstring{\usestandardtype}{industry}{\\备案号 \userecordnumber}{}}}};
-    \node at (85mm, -36mm) {%
-        \ifGB@stretchcover
-            \resizebox{170mm}{8mm}{\titlefont\bfseries\zihao{2}\usestandardcovername}%
-        \else
-            \makebox[170mm][c]{\titlefont\bfseries\zihao{2}\usestandardcovername}%
-        \fi
-    };
-    % \draw[fill] (119mm, -23mm) rectangle (159mm, -3mm);
-    \ifx\usestandardlogo\@empty
-        \node[fill = gray!20, minimum width = 40mm, minimum height = 20mm, align = center, text = gray!55] at (139mm, -13mm) {%
-            {\titlefont\bfseries\zihao{2}\usestandardcode}\\{\zihao{-5}\heiti LOGO 待替换}%
-        };
-    \else
-        \node at (139mm, -13mm) {\includegraphics[width = 40mm, height = 20mm]{\usestandardlogo}};
-    \fi
-    \node at (170mm, -52.5mm) {\setlength{\fboxsep}{0pt}\makebox[0pt][r]{\parbox{170mm}{\raggedleft\zihao{4}\heiti\usebiaozhunhao\\\zihao{5}\songti\usedaitibiaozhunhao}}};
-    \draw (0mm, -65mm) -- (170mm, -65mm);
-    \node at (85mm, -105mm) {\makebox[0pt][c]{\zihao{1}\heiti\usename}};
-    \node at (85mm, -121mm) {\makebox[0pt][c]{\zihao{4}\heiti\useenname}};
-    \node at (85mm, -133mm) {\makebox[0pt][c]{\zihao{4}\heiti\useconformity}};
-    \end{tikzpicture}
-    \vfill
-    % \hskip-1.2mm%
-    \begin{tikzpicture}
-    \node at (85mm, 21mm) {\makebox[0pt][c]{\parbox[b][0pt]{170mm}{\zihao{4}\heiti\usefabudate{}发布\hfill\useshishidate{}实施}}};
-    \draw (0, 20mm) -- (170mm, 20mm);
-    \node at (85mm, 0mm) {\makebox[0pt][c]{\parbox[b][0pt]{170mm}{\centerline{\zihao{4}{\CJKfontspec[AutoFakeBold]{SimSun}\bfseries\usedepartment}\hskip 5mm\heiti 发\hskip 3mm布}}}};
-    \end{tikzpicture}
-    \endgroup
+    % 图 E.5–E.7，坐标从纸张左上角向右、向下计（mm）。
+    % 标题区随实际行数排版，横线、日期和页底发布单位不参与正文断页。
+    \noindent\begin{tikzpicture}[remember picture,overlay,inner sep=0pt,outer sep=0pt]
+    \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm]
+        \node[anchor=north west,align=left,font=\zihao{5}\heiti] at (25,10)
+            {ICS \useICS\\CCS \useCCS%
+             \ifdefstring{\usestandardtype}{industry}{\\备案号 \userecordnumber}{}};
+        \node[anchor=east] at (184,23) {\GB@coverlogo};
+        \node at (110,46) {\GB@coverbanner};
+
+        \node[anchor=north east,font=\zihao{4}\heiti] at (195,59) {\usebiaozhunhao};
+        \ifdefempty{\usedaitibiaozhunhao}{}{%
+            \node[anchor=north east,font=\zihao{5}\heiti] at (195,67) {\usedaitibiaozhunhao};}
+        \draw[line width=.8bp] (25,75) -- (195,75);
+        \node[anchor=north] at (110,115) {\GB@covertitles};
+        \node[anchor=south west,font=\zihao{4}\heiti] at (25,256) {\usefabudate{} 发布};
+        \node[anchor=south east,font=\zihao{4}\heiti] at (195,256) {\useshishidate{} 实施};
+        \draw[line width=.8bp] (25,257) -- (195,257);
+        \node[anchor=south,font=\zihao{4}] at (110,277) {%
+            {\titlefont\bfseries\shortstack[c]{\usedepartment}}%
+            \hskip\GB@departmentgap\heiti 发\hskip 3mm布};
+    \end{scope}
+    \end{tikzpicture}\par
     \cleardoublepage
     \hypersetup{pageanchor=true}%
     \setcounter{page}{1}
-    \newgeometry{left = {25mm}, top = {30mm}, bottom = {24mm}, right = {20mm}, headsep = {5mm}, headheight = {13pt}, footskip = {8mm}}
+    \newgeometry{left=25mm,top=30mm,bottom=24mm,right=20mm,headsep=5mm,headheight=13pt,footskip=8mm}
     \pagestyle{fancy}
 }
 
@@ -247,13 +265,16 @@
 }
 \newcommand{\GB@type@industry}{%
     \GB@stretchcovertrue
-    \def\usestandardcovername{中华人民共和国行业标准}%
+    \def\usestandardcovername{中华人民共和国××行业标准}%
+    \def\GB@departmentgap{10mm}%
     \def\usestandardcode{XX}%
     \def\usestandardlogo{XX-LOGO.png}%
 }
 \newcommand{\GB@type@local}{%
     \GB@stretchcovertrue
-    \def\usestandardcovername{中华人民共和国地方标准}%
+    \def\usestandardcovername{××省地方标准}%
+    \def\GB@departmentgap{10mm}%
+    \def\GB@logowidth{85mm}%
     \def\usestandardcode{DBXX}%
     \def\usestandardlogo{DBXX-LOGO.png}%
 }
@@ -269,6 +290,8 @@
 }
 \newcommand*{\standardtype}[1]{%
     \def\usestandardtype{#1}%
+    \def\GB@logowidth{40mm}%
+    \def\GB@departmentgap{5mm}%
     \def\usestandardlogo{}%
     \ifcsname GB@type@#1\endcsname
         \csname GB@type@#1\endcsname
@@ -284,13 +307,16 @@
 \newcommand*{\CCS}[1]{\newcommand*{\useCCS}{#1}}
 \newcommand*{\fenlei}[1]{\CCS{#1}}
 \newcommand*{\biaozhunhao}[1]{\newcommand*{\usebiaozhunhao}{#1}}
-\newcommand*{\daitibiaozhunhao}[1]{\newcommand*{\usedaitibiaozhunhao}{#1}}
+\newcommand*{\daitibiaozhunhao}[1]{\def\usedaitibiaozhunhao{#1}}
 \newcommand*{\name}[1]{\newcommand*{\usename}{#1}}
-\newcommand*{\enname}[1]{\newcommand*{\useenname}{#1}}
-\newcommand*{\conformity}[1]{\newcommand*{\useconformity}{#1}}
+\newcommand*{\enname}[1]{\def\useenname{#1}}
+\newcommand*{\conformity}[1]{\def\useconformity{#1}}
 \newcommand*{\department}[1]{\newcommand*{\usedepartment}{#1}}
 \newcommand*{\fabudate}[1]{\newcommand*{\usefabudate}{#1}}
 \newcommand*{\shishidate}[1]{\newcommand*{\useshishidate}{#1}}
+\daitibiaozhunhao{}
+\enname{}
+\conformity{}
 \recordnumber{XXXX-XXXX}
 \standardtype{national}
 
@@ -506,7 +532,9 @@
 \titlecontents{table}[3.0em]{}{\contentslabel{3.0em}}{\hspace*{-3.0em}}{\titlerule*[.7pc]{$\cdot$}\contentspage}
 
 % ----- Title Font
-\newcommand*{\titlefont}{\CJKfontspec[AutoFakeBold]{SimSun}}
+\IfFontExistsTF{SimSun}
+    {\newCJKfontfamily\titlefont[AutoFakeBold=2]{SimSun}}
+    {\newcommand*{\titlefont}{\songti}}
 
 % ----- Logo
 \newcommand*{\BibTeX}{\hologo{BibTeX}}
