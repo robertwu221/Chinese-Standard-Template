@@ -184,7 +184,7 @@
         nameformat = {\zihao{5}\heiti},
         titleformat = {\zihao{5}\heiti},
         beforeskip = {9mm},
-        afterskip = {10mm},
+        afterskip = {5mm},
         aftername = {\endgraf}
     }}
 }
@@ -299,8 +299,39 @@
 \renewcommand{\thetable}{表~\arabic{table}}
 \renewcommand{\figurename}{\relax}
 \renewcommand{\tablename}{\relax}
-\DeclareCaptionFont{heiti}{\heiti}
-\captionsetup{font = {heiti}, labelsep = {quad}}
+\DeclareCaptionFont{GBcaption}{\zihao{5}\heiti}
+\captionsetup{font=GBcaption,labelsep=quad,skip=.5\baselineskip}
+\captionsetup[figure]{position=bottom}
+\captionsetup[table]{position=top}
+\captionsetup[longtable]{position=top}
+\setlength{\intextsep}{\baselineskip + 0pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{\baselineskip + 0pt plus 2pt minus 2pt}
+
+% 9.8、10.4.2：示例中的等宽表。| 用于外框，V 为较细的内竖线。
+% 表宽含列间距和竖线，通栏注释只扣去两侧外框。
+\newlength{\stdtablewidth}
+\newlength{\stdcolwidth}
+\newcommand*{\stdtablelayout}[2]{%
+    \zihao{-5}\songti
+    \setlength{\arrayrulewidth}{1bp}%
+    \setlength{\stdtablewidth}{#1}%
+    \setlength{\stdcolwidth}{(\stdtablewidth-2\arrayrulewidth+.5bp)/#2-2\tabcolsep-.5bp}%
+}
+\newcolumntype{G}{>{\centering\arraybackslash}m{\stdcolwidth}}
+\newcolumntype{V}{!{\vrule width .5bp}}
+\newcommand*{\stdtableunits}[2]{%
+    \multicolumn{#1}{@{}r@{}}{\zihao{-5}\songti#2}}
+\newcommand{\stdtablenotes}[2]{%
+    \multicolumn{#1}{|@{}l@{}|}{%
+        \parbox{\dimexpr\stdtablewidth-2\arrayrulewidth-.5\ccwd\relax}{%
+            \vskip 2.5bp #2\par\vskip 2.5bp}\hspace{.5\ccwd}}}
+% 配合最后一条数据的 \\* 使用，避免 longtable 在表注前单独分页。
+\newcommand*{\stdtabledivider}[1]{%
+    \noalign{\nobreak}%
+    \multispan{#1}\leaders\hrule height \arrayrulewidth\hfill\cr
+    \noalign{\nobreak}}
+\newcommand*{\stdcontinuedcaption}{%
+    \caption*{\thetable{\songti （续）}}}
 
 % ----- Clauses and Lists
 \NewDocumentCommand{\stdclause}{m}{%
@@ -449,7 +480,7 @@
     \clearevenpage
     \newgeometry{scale = 1}
     \begin{tikzpicture}[remember picture, overlay]
-        \node[rotate = 90, anchor = north, inner sep = 0] at ([xshift = -5mm, yshift = -25mm]current page.north east) {\zihao{4}\heiti\usebiaozhunhao};
+        \node[rotate = 90, anchor = south east, inner sep = 0, outer sep = 0] at ([xshift = -5mm, yshift = -25mm]current page.north east) {\zihao{4}\heiti\usebiaozhunhao};
     \end{tikzpicture}
 }
 \AtEndDocument{%
